@@ -1,0 +1,322 @@
+{
+  "name": "gmail auto responder",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        -48
+      ],
+      "id": "e88c71a7-7545-4b7f-9b2f-310eaa4c48d0",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NreVnS6oXFDpnUSv",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=write a reply mail for the below\nSubject : {{ $json.Subject }}\nfrom : {{ $json.From }}\nContent : {{ $json.snippet }}"
+            },
+            {
+              "content": "you are an expert in writing professional E-mail\n#write the body message line by line in an appealing format\ngreet the sender and then add the body and footer message\n\nExample \nHi <sender name>\nThank u for reaching out <body>\nBest regards\nUdhaya",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -128,
+        -48
+      ],
+      "id": "366119d5-6b5d-4738-ae73-2c3bcd82756b",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "CZ32GrZZ4s21YFWZ",
+          "name": "Udhaya API"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.message.content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        -48
+      ],
+      "id": "818bba9b-d956-41d1-b362-08de6f26288c",
+      "name": "Reply to a message",
+      "webhookId": "a8f7f6c5-aeb1-437c-ab13-02788ca3862a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NreVnS6oXFDpnUSv",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        336
+      ],
+      "id": "c47d6d55-7856-4460-80b3-d6a29af33e43",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU",
+          "mode": "list",
+          "cachedResultName": "socialeagle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -176,
+        336
+      ],
+      "id": "04205e0b-3cda-4cbc-8953-0bccefaf7447",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rOfUJ8WsQL8loM3V",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Please classify the sentiment of this feedback as Positive, Negative, or Neutral:\n\"{{ $json[\"Feedback\"] }}\"\n"
+            },
+            {
+              "content": "you are an expert in analyzing the feedback and identifying the sentiment \nyou should give output only in either of the below\npositive\nnegative\nneutral\noutput should only be in one word\nexample: \"positive\"",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        32,
+        336
+      ],
+      "id": "ad48daaa-cb18-4da8-8795-5809917ccc2a",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "CZ32GrZZ4s21YFWZ",
+          "name": "Udhaya API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU",
+          "mode": "list",
+          "cachedResultName": "socialeagle",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ivUYSAHSFXD4J-Kn-8z2HP3h-4S5IAkEy_Y-zU3NfUU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sentiment": "={{ $json.message.content }}",
+            "Username": "={{ $('Get row(s) in sheet').item.json.Username }}",
+            "Feedback": "={{ $('Get row(s) in sheet').item.json.Feedback }}"
+          },
+          "matchingColumns": [
+            "Sentiment"
+          ],
+          "schema": [
+            {
+              "id": "Username",
+              "displayName": "Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        448,
+        336
+      ],
+      "id": "1e682936-27f6-4b14-b14c-7add1b886bab",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rOfUJ8WsQL8loM3V",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2f3636c3-d38d-4a6d-9de2-f8dc0c35ae1e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1d3e0d12d68225d79d5e3accb75641b9894b530c76550be94c3f04d1958984a"
+  },
+  "id": "FdWn0j8oXw0aCrzA",
+  "tags": []
+}

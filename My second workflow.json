@@ -1,0 +1,242 @@
+{
+  "name": "My second workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -80
+      ],
+      "id": "76154f6a-a22a-4525-aa43-3a2e395e673a",
+      "name": "Trigger Manual"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "76ce578e-070e-4ed7-86ab-591158c415dd",
+              "name": "Users",
+              "value": "[{\"name\":\"udhaya\",\"age\":32,\"city\":\"madurai\"},{\"name\":\"nallu\",\"age\":36,\"city\":\"ramnad\"},{\"name\":\"shiyam\",\"age\":6,\"city\":\"vellore\"}]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -80
+      ],
+      "id": "8f5aa8a7-6cab-45b5-9eb6-4484b320821a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Node\n// Assumes the input is an array with a single object having a \"Users\" array\n\n// Get the input data\nconst inputData = items[0].json;\n\n// Extract the users array\nconst users = inputData.Users;\n\n// Prepare a new array with one item per user\nconst output = [];\n\nfor (const user of users) {\n  output.push({\n    json: user\n  });\n}\n\n// Return the new array of items\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        -80
+      ],
+      "id": "23f56067-f28a-40d0-8caa-1c36246e093d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "e26a3d69-8877-4e02-8ef7-3b0238b703fe",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b9ee1edc-8d08-4668-b5cd-707faf038304",
+              "leftValue": "={{ $json.age }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        16
+      ],
+      "id": "d9478eec-1a57-4aaa-8d8d-3ea8f8918cef",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ff13d11-3b85-46d3-bfa9-c7c041a80814",
+              "name": "message",
+              "value": "they are parents",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        -80
+      ],
+      "id": "eeb1ab53-a58f-4e3a-88da-4b845a7806e1",
+      "name": "parents"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "25ea7e87-07b3-43da-83fc-8e13bfeee85c",
+              "name": "message",
+              "value": "they are kids",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        368,
+        112
+      ],
+      "id": "49456e3d-66fe-4f2e-9bfe-7d22b96d7eee",
+      "name": "kids"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger Manual": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "parents",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kids",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parents": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "kids": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e0ef9d80-847c-4858-a144-eecf85e945a6",
+  "meta": {
+    "instanceId": "b1d3e0d12d68225d79d5e3accb75641b9894b530c76550be94c3f04d1958984a"
+  },
+  "id": "kvZprP8QuWVTcBnT",
+  "tags": []
+}

@@ -1,0 +1,202 @@
+{
+  "name": "socialmediacaption",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "b18f4023-4692-433d-85ba-383894b0f3b2",
+      "name": "Merge Image and Text",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1488,
+        1136
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "7702807430",
+        "binaryData": true,
+        "binaryPropertyName": "=data",
+        "additionalFields": {
+          "caption": "={{ $json.text }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        1136
+      ],
+      "id": "f8b048e9-f5f1-4cb2-aebd-61ca6a2f31e3",
+      "name": "Send a photo message",
+      "webhookId": "5c93a393-a581-43e8-9c6d-4e25cec40988",
+      "credentials": {
+        "telegramApi": {
+          "id": "mpHKDVii59HlxZmU",
+          "name": "upskill_ai"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9d2ab059-d417-462d-843b-4bae0d30859d",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        832,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "list",
+        "useQueryString": true,
+        "queryString": "'root' in parents and mimeType contains 'image/'",
+        "limit": 1,
+        "options": {}
+      },
+      "id": "00b0de2d-3a96-473f-abd5-b6c1f0879874",
+      "name": "Get Image from Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 1,
+      "position": [
+        992,
+        1120
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jW6vormb38iyC3eA",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "155c1493-f265-4719-8a38-bc43462659cb",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        1120
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "jW6vormb38iyC3eA",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "prompt": "\nWrite an engaging social media caption that is relatable for the image\n",
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "d635314e-9f73-40a4-9585-ab3e1fe47533",
+      "name": "Generate Caption",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        1264
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "CZ32GrZZ4s21YFWZ",
+          "name": "Udhaya API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Merge Image and Text": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Image from Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image from Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Merge Image and Text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Caption": {
+      "main": [
+        [
+          {
+            "node": "Merge Image and Text",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "39fb10f4-547f-48f3-9667-033826922f7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1d3e0d12d68225d79d5e3accb75641b9894b530c76550be94c3f04d1958984a"
+  },
+  "id": "CLbkkANSVGEJVJsg",
+  "tags": []
+}
